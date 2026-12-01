@@ -21,6 +21,8 @@ A quick mockup is a low-fidelity HTML representation of a feature or screen you'
 
 One or more standalone HTML pages styled using the Sailwind design tokens. These are meant to be viewed in a browser and shared with your team for feedback — not shipped to production.
 
+You can view them locally, and when you're ready to share more widely, the mockup can be deployed to a UX Site so teammates can click through it at a shared URL. Screenshots are optional — you'll be asked at the start whether you want them (handy for dropping states into a doc or comment).
+
 ## Tips for a good brief
 
 - Be specific about what screens or states you need (e.g., "empty state, populated state, error state")
