@@ -58,6 +58,21 @@ api() {
   fi
 }
 
+# api_paged PATH: GET a collection and follow Link rel="next" until exhausted,
+# printing one merged JSON array. The API returns ~15 items per page.
+api_paged() {
+  local url="${FIZZY_BASE_URL}${FIZZY_ACCOUNT_SLUG}$1" hdr body pages=() next
+  while [[ -n "$url" ]]; do
+    hdr=$(mktemp)
+    body=$(curl -sS -D "$hdr" -H "Authorization: Bearer ${FIZZY_TOKEN}" -H "Accept: application/json" "$url")
+    pages+=("$body")
+    next=$(tr -d '\r' < "$hdr" | sed -n 's/^[Ll]ink:.*<\([^>]*\)>; *rel="next".*/\1/p' | head -1)
+    rm -f "$hdr"
+    url="$next"
+  done
+  printf '%s\n' "${pages[@]}" | jq -s 'add // []'
+}
+
 # The agent's own user id in the configured account, from the token's identity.
 agent_user_id() {
   curl -sS -H "Authorization: Bearer ${FIZZY_TOKEN}" -H "Accept: application/json" \
@@ -154,7 +169,7 @@ cmd_card() {
 cmd_comments() {
   require_jq
   local number="${1:?card number required}"
-  api GET "/cards/${number}/comments" | jq -c '.[] | {creator: .creator.name, body: .body.plain_text, created_at}'
+  api_paged "/cards/${number}/comments" | jq -c '.[] | {creator: .creator.name, body: .body.plain_text, created_at}'
 }
 
 # Fizzy comments are rich text (HTML), not Markdown: sent as-is, lists, backticks
